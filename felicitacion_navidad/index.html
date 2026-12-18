@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Feliz Navidad de parte de la Grinch Eli!</title>
+    <!-- Tailwind CSS para diseño responsivo y utilidades -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuentes festivas de Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* =========================================
+           VARIABLES Y ESTILOS BASE
+           ========================================= */
+        :root {
+            --gold: #D4AF37;
+            --gold-light: #F9E27D;
+            --velvet-red: #820909;
+            --pine-dark: #0a2416;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(180deg, #07190f 0%, #10331e 40%, #091d12 75%, #050a07 100%);
+            color: #ffffff;
+            overflow-x: hidden;
+            /* Mientras el telón está cerrado, bloqueamos el scroll */
+            overflow-y: hidden;
+        }
+
+        body.curtain-opened {
+            overflow-y: auto;
+        }
+
+        .font-christmas {
+            font-family: 'Mountains of Christmas', cursive;
+        }
+
+        /* =========================================
+           TELÓN DE TEATRO REALISTA CON CORDONES
+           ========================================= */
+        .curtain-container {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: flex;
+            pointer-events: auto;
+        }
+
+        .curtain-container.open {
+            pointer-events: none;
+        }
+
+        /* Mitades del telón con pliegues realistas */
+        .curtain-panel {
+            width: 50%;
+            height: 100%;
+            position: relative;
+            background: repeating-linear-gradient(
+                90deg,
+                #470404 0%,
+                #8a0c0c 7%,
+                #c41616 14%,
+                #750707 21%,
+                #3d0202 28%
+            );
+            box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.78);
+            transition: transform 1.8s cubic-bezier(0.77, 0, 0.175, 1);
+            z-index: 51;
+        }
+
+        .curtain-left {
+            border-right: 4px solid #2b0101;
+            transform-origin: left center;
+        }
+
+        .curtain-right {
+            border-left: 4px solid #2b0101;
+            transform-origin: right center;
+        }
+
+        /* Cordón y borla dorada lateral */
+        .curtain-cord {
+            position: absolute;
+            top: 48%;
+            width: 48px;
+            height: 16px;
+            background: linear-gradient(180deg, #f9e27d, #d4af37, #9c7a10);
+            border-radius: 999px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+            z-index: 52;
+        }
+
+        .curtain-cord::after {
+            content: '';
+            position: absolute;
+            top: 10px;
+            width: 18px;
+            height: 46px;
+            background: repeating-linear-gradient(90deg, #b8860b 0px, #f9e27d 3px, #8c6607 6px);
+            border-radius: 4px 4px 8px 8px;
+            box-shadow: 0 6px 10px rgba(0,0,0,0.5);
+        }
+
+        .curtain-left .curtain-cord {
+            right: 14px;
+        }
+        .curtain-left .curtain-cord::after {
+            right: 12px;
+        }
+
+        .curtain-right .curtain-cord {
+            left: 14px;
+        }
+        .curtain-right .curtain-cord::after {
+            left: 12px;
+        }
+
+        /* Flecos dorados inferiores del telón */
+        .curtain-panel::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 30px;
+            background: repeating-linear-gradient(
+                90deg,
+                #d4af37 0px,
+                #f9e27d 4px,
+                #b8860b 8px,
+                transparent 9px,
+                transparent 12px
+            );
+            border-top: 6px solid #f9e27d;
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.6);
+        }
+
+        /* Cenefa superior (Bambalina) */
+        .curtain-valance {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 58px;
+            z-index: 55;
+            background: repeating-linear-gradient(
+                90deg,
+                #5c0606 0%,
+                #a81010 10%,
+                #470303 20%
+            );
+            border-bottom: 5px solid var(--gold);
+            box-shadow: 0 10px 28px rgba(0,0,0,0.75);
+            border-bottom-left-radius: 50% 22px;
+            border-bottom-right-radius: 50% 22px;
+            pointer-events: none;
+        }
+
+        /* Animación de apertura */
+        .curtain-container.open .curtain-left {
+            transform: translateX(-96%) skewX(-2deg);
+        }
+        .curtain-container.open .curtain-right {
+            transform: translateX(96%) skewX(2deg);
+        }
+
+        /* Interfaz central sobre el telón cerrado */
+        .curtain-overlay-ui {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.6s ease, transform 0.6s ease;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .curtain-container.open + .curtain-overlay-ui {
+            opacity: 0;
+            transform: scale(1.08);
+            pointer-events: none;
+        }
+
+        /* =========================================
+           LUCES NAVIDEÑAS PARPADEANTES
+           ========================================= */
+        .lights-wire {
+            position: fixed;
+            top: 44px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-around;
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        .light-bulb {
+            width: 14px;
+            height: 22px;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            position: relative;
+            animation: twinkle 1.6s infinite alternate;
+        }
+
+        .light-bulb::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: 3px;
+            width: 8px;
+            height: 6px;
+            background: #1f2937;
+            border-radius: 2px;
+        }
+
+        .bulb-red { background: #ff4d4d; box-shadow: 0 0 16px #ff4d4d; animation-delay: 0s; }
+        .bulb-gold { background: #ffd700; box-shadow: 0 0 16px #ffd700; animation-delay: 0.4s; }
+        .bulb-green { background: #4ade80; box-shadow: 0 0 16px #4ade80; animation-delay: 0.8s; }
+        .bulb-blue { background: #60a5fa; box-shadow: 0 0 16px #60a5fa; animation-delay: 1.2s; }
+
+        @keyframes twinkle {
+            0% { opacity: 0.4; transform: scale(0.92); }
+            100% { opacity: 1; transform: scale(1.12); }
+        }
+
+        /* =========================================
+           ANIMACIONES Y EFECTOS ESPECIALES
+           ========================================= */
+        @keyframes grinch-float {
+            0%, 100% { transform: translateY(0px) rotate(-1deg); }
+            50% { transform: translateY(-10px) rotate(1deg); }
+        }
+
+        .animate-grinch {
+            animation: grinch-float 3.4s ease-in-out infinite;
+            filter: drop-shadow(0 18px 25px rgba(0, 0, 0, 0.45));
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(212, 175, 55, 0.55), 0 0 40px rgba(220, 38, 38, 0.4); }
+            50% { box-shadow: 0 0 38px rgba(249, 226, 125, 0.9), 0 0 65px rgba(220, 38, 38, 0.75); }
+        }
+
+        .btn-glow {
+            animation: pulse-glow 2.2s infinite;
+        }
+
+        /* Marco dorado elegante tipo cuadro */
+        .gold-frame {
+            background: linear-gradient(135deg, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c);
+            padding: 10px;
+            border-radius: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75), 0 0 25px rgba(212, 175, 55, 0.25);
+        }
+
+        /* Zoom suave para la foto grupal */
+        .group-photo {
+            transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+            cursor: zoom-in;
+        }
+
+        .group-photo.zoomed {
+            transform: scale(1.25);
+            cursor: zoom-out;
+        }
+
+        /* Resplandor de la estrella Fundación ONCE */
+        @keyframes star-halo {
+            0%, 100% { box-shadow: 0 0 30px rgba(212, 175, 55, 0.5), 0 0 60px rgba(255, 255, 255, 0.2); }
+            50% { box-shadow: 0 0 55px rgba(249, 226, 125, 0.85), 0 0 90px rgba(212, 175, 55, 0.45); }
+        }
+
+        .star-badge {
+            animation: star-halo 3s ease-in-out infinite;
+        }
+
+        /* Canvas de nieve y confeti */
+        #fx-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 15;
+        }
+
+        /* Contenido principal */
+        .page-content {
+            position: relative;
+            z-index: 25;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Canvas continuo para nieve y confeti -->
+    <canvas id="fx-canvas"></canvas>
+
+    <!-- Cenefa superior fija del telón -->
+    <div class="curtain-valance"></div>
+
+    <!-- Guirnalda de luces navideñas -->
+    <div class="lights-wire" id="lights-container"></div>
+
+    <!-- =====================================
+         TELÓN ROJO DE TEATRO (INICIO)
+         ===================================== -->
+    <div class="curtain-container" id="curtain">
+        <div class="curtain-panel curtain-left">
+            <div class="curtain-cord"></div>
+        </div>
+        <div class="curtain-panel curtain-right">
+            <div class="curtain-cord"></div>
+        </div>
+    </div>
+
+    <!-- Botón central sobre el telón cerrado -->
+    <div class="curtain-overlay-ui" id="curtain-ui">
+        <div class="bg-black/55 backdrop-blur-md p-7 sm:p-10 rounded-3xl border-2 border-[#D4AF37]/80 max-w-lg w-full shadow-2xl">
+            <div class="text-5xl mb-3">🎄🎭✨</div>
+            <h1 class="font-christmas text-4xl sm:text-6xl text-[#F9E27D] drop-shadow-lg mb-3">
+                ¡Alerta Navideña!
+            </h1>
+            <p class="text-sm sm:text-base text-gray-100 mb-7 leading-relaxed">
+                Detrás de este telón se esconde un ser muy verde, con mucho humor y una gran pandilla lista para celebrar las fiestas...
+            </p>
+            <button id="open-btn" class="btn-glow w-full bg-gradient-to-r from-[#d4af37] via-[#f9e27d] to-[#b8860b] hover:brightness-110 text-red-950 font-extrabold text-base sm:text-lg py-4 px-6 rounded-2xl border-2 border-yellow-100 transition transform active:scale-95 cursor-pointer">
+                ¡Abrir el telón de la Grinch Eli!
+            </button>
+        </div>
+    </div>
+
+    <!-- =====================================
+         CONTENIDO PRINCIPAL DESLIZABLE
+         ===================================== -->
+    <main class="page-content pt-24 pb-12 px-4 sm:px-6 lg:px-8 space-y-20 sm:space-y-28">
+
+        <!-- SECCIÓN 1: PORTADA - LA GRINCH ELI -->
+        <section id="portada" class="max-w-5xl mx-auto min-h-[82vh] flex flex-col justify-center">
+            <div class="bg-white/10 backdrop-blur-md border border-[#D4AF37]/40 rounded-3xl shadow-2xl p-6 sm:p-10 lg:p-12 relative overflow-hidden">
+                
+                <div class="text-center mb-8 sm:mb-10">
+                    <span class="inline-block bg-red-800/80 border border-[#D4AF37]/60 text-[#F9E27D] text-xs sm:text-sm font-semibold px-4 py-1.5 rounded-full uppercase tracking-widest mb-3 shadow">
+                        ✨ Edición Especial Navideña ✨
+                    </span>
+                    <h2 class="font-christmas text-5xl sm:text-6xl lg:text-7xl text-[#F9E27D] drop-shadow-[0_4px_6px_rgba(0,0,0,0.7)] leading-tight">
+                        ¡Feliz Navidad (a pesar de todo)!
+                    </h2>
+                </div>
+
+                <div class="flex flex-col md:flex-row items-center gap-8 lg:gap-12">
+                    <!-- Imagen de la Grinch Eli -->
+                    <div class="w-full md:w-5/12 flex justify-center">
+                        <div class="gold-frame max-w-[280px] sm:max-w-[330px] w-full transform -rotate-1 hover:rotate-0 transition duration-500">
+                            <div class="bg-white rounded-2xl p-3 flex flex-col items-center">
+                                <img 
+                                    src="img/eli.png" 
+                                    alt="Caricatura de la Grinch Eli" 
+                                    class="w-full h-auto max-h-[380px] object-contain rounded-xl animate-grinch"
+                                    onerror="this.src='https://placehold.co/400x500/0a2416/F9E27D?text=115191.jpg+(Grinch+Eli)'"
+                                >
+                                <span class="mt-2 bg-[#820909] text-[#F9E27D] text-xs font-bold px-4 py-1 rounded-full shadow">
+                                    💚 La Grinch Eli
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Generador de frases graciosas -->
+                    <div class="w-full md:w-7/12 flex flex-col justify-center">
+                        <div class="bg-black/45 border border-[#D4AF37]/30 rounded-2xl p-6 sm:p-8 shadow-inner mb-6 min-h-[180px] flex flex-col justify-center">
+                            <p id="grinch-quote" class="text-base sm:text-lg lg:text-xl text-gray-100 leading-relaxed font-normal transition-opacity duration-300">
+                                "Confieso que intenté robar la Navidad... ¡pero hacía mucho frío, me dio pereza y además había turrón del bueno! Así que he decidido que, por este año, os la dejo disfrutar. ¡Felices fiestas!"
+                            </p>
+                            <p class="font-christmas text-2xl sm:text-3xl text-[#F9E27D] mt-4 text-right">
+                                — Con cariño (y un poco de mala leche), Eli 💚
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap gap-3 sm:gap-4 justify-center md:justify-start">
+                            <button id="quote-btn" class="flex-1 sm:flex-none bg-gradient-to-b from-emerald-500 to-emerald-700 hover:from-emerald-400 hover:to-emerald-600 text-white font-bold py-3.5 px-6 rounded-xl border border-emerald-300/60 shadow-lg transition transform active:scale-95 text-sm sm:text-base cursor-pointer">
+                                ¡Dame una frase de Grinch!
+                            </button>
+                            <button id="confetti-btn" class="flex-1 sm:flex-none bg-gradient-to-b from-red-600 to-red-800 hover:from-red-500 hover:to-red-700 text-white font-bold py-3.5 px-6 rounded-xl border border-red-300/50 shadow-lg transition transform active:scale-95 text-sm sm:text-base cursor-pointer">
+                                🎉 ¡Más confeti!
+                            </button>
+                            <button id="close-btn" class="w-full sm:w-auto bg-black/60 hover:bg-black/80 text-[#F9E27D] font-semibold py-3.5 px-5 rounded-xl border border-[#D4AF37]/50 shadow-lg transition transform active:scale-95 text-sm cursor-pointer">
+                                🎭 Cerrar telón
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Indicador para deslizar hacia abajo -->
+                <div class="mt-10 text-center">
+                    <a href="#postal" class="inline-flex flex-col items-center text-[#F9E27D]/90 hover:text-white transition text-sm font-medium animate-bounce">
+                        <span>Desliza para ver nuestra gran postal</span>
+                        <span class="text-xl mt-1">↓</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2: NUESTRA GRAN POSTAL DE NAVIDAD -->
+        <section id="postal" class="max-w-6xl mx-auto">
+            <div class="text-center mb-8 sm:mb-10">
+                <h2 class="font-christmas text-4xl sm:text-6xl text-[#F9E27D] drop-shadow-lg mb-3">
+                    Nuestra Gran Postal de Navidad
+                </h2>
+                <p class="text-base sm:text-xl text-emerald-100 max-w-2xl mx-auto leading-relaxed">
+                    Cuando la Grinch Eli reúne a toda la pandilla... ¡hasta el árbol sobrevive!
+                </p>
+            </div>
+
+            <!-- Marco dorado panorámico -->
+            <div class="gold-frame">
+                <div class="bg-[#08120c] rounded-2xl overflow-hidden relative">
+                    <div class="overflow-hidden flex items-center justify-center bg-black/90">
+                        <img 
+                            id="group-photo-img"
+                            src="img/escalera.jpg" 
+                            alt="Gran Postal de Navidad de toda la pandilla" 
+                            class="w-full h-auto max-h-[75vh] object-contain group-photo"
+                            onerror="this.src='https://placehold.co/1200x700/0a2416/F9E27D?text=image_ebfe21.jpg+(Foto+Grupal+Navideña)'"
+                        >
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controles de zoom para apreciar los detalles -->
+            <div class="mt-5 flex flex-col sm:flex-row items-center justify-center gap-3 text-center">
+                <button id="zoom-btn" class="bg-[#D4AF37]/20 hover:bg-[#D4AF37]/35 text-[#F9E27D] border border-[#D4AF37]/60 font-semibold py-2.5 px-5 rounded-xl transition cursor-pointer text-sm">
+                    🔍 Hacer zoom para ver los detalles
+                </button>
+                <span class="text-xs text-gray-300">(También puedes hacer clic directamente sobre la imagen)</span>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 3: LA ESTRELLA DEL AÑO - FUNDACIÓN ONCE -->
+        <section id="estrella" class="max-w-4xl mx-auto">
+            <div class="bg-gradient-to-b from-[#0b0e0d] via-[#131815] to-[#060807] border-2 border-[#D4AF37]/70 rounded-3xl p-8 sm:p-12 shadow-[0_0_50px_rgba(212,175,55,0.2)] text-center relative overflow-hidden">
+                
+                <!-- Destellos decorativos -->
+                <span class="absolute top-6 left-8 text-2xl sm:text-3xl opacity-80 animate-pulse">✨</span>
+                <span class="absolute top-8 right-10 text-xl sm:text-2xl opacity-70 animate-pulse">⭐</span>
+                <span class="absolute bottom-8 left-12 text-xl sm:text-2xl opacity-70 animate-pulse">🌟</span>
+                <span class="absolute bottom-6 right-8 text-2xl sm:text-3xl opacity-80 animate-pulse">✨</span>
+
+                <span class="inline-block text-[#D4AF37] text-xs sm:text-sm font-bold uppercase tracking-[0.2em] mb-3">
+                    La Estrella del Año
+                </span>
+                <h2 class="font-christmas text-4xl sm:text-6xl text-[#F9E27D] drop-shadow-md mb-8">
+                    Fundación ONCE
+                </h2>
+
+                <!-- Insignia circular luminosa con la estrella -->
+                <div class="flex justify-center mb-8">
+                    <div class="star-badge w-52 h-52 sm:w-64 sm:h-64 rounded-full p-2 bg-gradient-to-tr from-[#b8860b] via-[#f9e27d] to-[#aa771c] flex items-center justify-center">
+                        <div class="w-full h-full rounded-full bg-white flex items-center justify-center p-4 overflow-hidden shadow-inner">
+                            <img 
+                                src="img/estrella.png" 
+                                alt="Estrella de la Fundación ONCE" 
+                                class="w-full h-full object-contain"
+                                onerror="this.src='https://placehold.co/400x400/ffffff/820909?text=image_bbb01d.jpg+(Fundación+ONCE)'"
+                            >
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mensaje cálido final -->
+                <p class="text-lg sm:text-2xl text-gray-100 font-light leading-relaxed max-w-2xl mx-auto">
+                    "¡Que la estrella de la <strong class="text-[#F9E27D] font-semibold">Fundación ONCE</strong> ilumine unas felices fiestas llenas de humor, unión y buenos deseos!"
+                </p>
+
+                <div class="mt-8 pt-6 border-t border-[#D4AF37]/25 flex justify-center gap-4 text-2xl">
+                    <span>🎄</span><span>💚</span><span>⭐</span><span>🥂</span><span>🎁</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- PIE DE PÁGINA DISCRETO -->
+        <footer class="max-w-4xl mx-auto text-center pb-6 pt-4">
+            <p class="text-xs text-gray-400/80 leading-relaxed">
+                Hecho con mucho humor navideño por la Grinch Eli · 2026
+            </p>
+            <p class="text-[11px] text-gray-500 mt-1">
+                Nota: Para que todas las imágenes se muestren correctamente, asegúrate de guardar 
+                <code class="text-gray-400">115191.jpg</code>, 
+                <code class="text-gray-400">image_ebfe21.jpg</code> y 
+                <code class="text-gray-400">image_bbb01d.jpg</code> en la misma carpeta que este archivo HTML.
+            </p>
+        </footer>
+
+    </main>
+
+    <script>
+        // ==========================================
+        // 1. LÓGICA DEL TELÓN Y BOTONES
+        // ==========================================
+        const curtain = document.getElementById('curtain');
+        const openBtn = document.getElementById('open-btn');
+        const closeBtn = document.getElementById('close-btn');
+        const quoteBtn = document.getElementById('quote-btn');
+        const confettiBtn = document.getElementById('confetti-btn');
+        const quoteElement = document.getElementById('grinch-quote');
+        const groupPhotoImg = document.getElementById('group-photo-img');
+        const zoomBtn = document.getElementById('zoom-btn');
+
+        // Frases divertidas de la Grinch Eli
+        const quotes = [
+            `"Confieso que intenté robar la Navidad... ¡pero hacía mucho frío, me dio pereza y además había turrón del bueno! Así que he decidido que, por este año, os la dejo disfrutar. ¡Felices fiestas!"`,
+            `"Mi corazón creció tres tallas hoy... o igual es que me he pasado con los polvorones y el cava. ¡Sea como sea, os deseo unas fiestas espectaculares y un Año Nuevo sin dramas!"`,
+            `"Odio los villancicos, las luces que parpadean y las colas en el centro comercial... pero a vosotros os aguanto un poquito. ¡Feliz Navidad y que os traigan muchos regalos (y si no, os los compráis)!"`,
+            `"Plan A: Robar todos los regalos del árbol. Plan B: Quedarme en el sofá con manta, pijama y comiendo chocolate. Ganó el Plan B. ¡Felices Fiestas y a disfrutar!"`,
+            `"Aviso: En las cenas familiares de este año, si alguien pregunta '¿y el novio/a para cuándo?', tiene permiso oficial de la Grinch Eli para comerse el último trozo de turrón. ¡Feliz Navidad!"`,
+            `"Dicen que la Navidad es tiempo de paz y amor... pero yo también acepto jamón ibérico y vacaciones pagadas. ¡Un brindis bien alto por este gran equipo!"`
+        ];
+
+        let currentQuoteIndex = 0;
+
+        // Abrir el telón
+        openBtn.addEventListener('click', () => {
+            curtain.classList.add('open');
+            document.body.classList.add('curtain-opened');
+            setTimeout(() => spawnConfetti(140), 550);
+        });
+
+        // Cerrar el telón y volver arriba
+        closeBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            setTimeout(() => {
+                curtain.classList.remove('open');
+                document.body.classList.remove('curtain-opened');
+            }, 350);
+        });
+
+        // Cambiar frase con efecto suave
+        quoteBtn.addEventListener('click', () => {
+            quoteElement.style.opacity = '0';
+            setTimeout(() => {
+                currentQuoteIndex = (currentQuoteIndex + 1) % quotes.length;
+                quoteElement.textContent = quotes[currentQuoteIndex];
+                quoteElement.style.opacity = '1';
+            }, 220);
+        });
+
+        // Lanzar confeti manual
+        confettiBtn.addEventListener('click', () => {
+            spawnConfetti(130);
+        });
+
+        // Zoom interactivo en la foto grupal
+        function toggleZoom() {
+            const isZoomed = groupPhotoImg.classList.toggle('zoomed');
+            zoomBtn.textContent = isZoomed 
+                ? '🔎 Alejar imagen' 
+                : '🔍 Hacer zoom para ver los detalles';
+        }
+        zoomBtn.addEventListener('click', toggleZoom);
+        groupPhotoImg.addEventListener('click', toggleZoom);
+
+        // ==========================================
+        // 2. GENERADOR DE LUCES NAVIDEÑAS
+        // ==========================================
+        function createLights() {
+            const container = document.getElementById('lights-container');
+            container.innerHTML = '';
+            const colors = ['bulb-red', 'bulb-gold', 'bulb-green', 'bulb-blue'];
+            const count = Math.max(8, Math.floor(window.innerWidth / 72));
+            for (let i = 0; i < count; i++) {
+                const bulb = document.createElement('div');
+                bulb.className = `light-bulb ${colors[i % colors.length]}`;
+                container.appendChild(bulb);
+            }
+        }
+        createLights();
+        window.addEventListener('resize', createLights);
+
+        // ==========================================
+        // 3. SISTEMA DE NIEVE Y CONFETI (CANVAS)
+        // ==========================================
+        const canvas = document.getElementById('fx-canvas');
+        const ctx = canvas.getContext('2d');
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        // Nieve ligera
+        const snowflakes = Array.from({ length: 70 }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: Math.random() * 3.2 + 1.2,
+            d: Math.random() * 1.1 + 0.4,
+            drift: Math.random() * 0.5 - 0.25
+        }));
+
+        // Confeti festivo
+        let confetti = [];
+        const confettiColors = ['#D4AF37', '#F9E27D', '#ff4d4d', '#4ade80', '#60a5fa', '#ffffff'];
+
+        function spawnConfetti(amount) {
+            for (let i = 0; i < amount; i++) {
+                confetti.push({
+                    x: width / 2 + (Math.random() - 0.5) * 200,
+                    y: height * 0.35 + (Math.random() - 0.5) * 80,
+                    w: Math.random() * 10 + 5,
+                    h: Math.random() * 6 + 4,
+                    color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+                    vx: (Math.random() - 0.5) * 16,
+                    vy: (Math.random() - 1) * 15 - 4,
+                    gravity: 0.34,
+                    angle: Math.random() * Math.PI * 2,
+                    spin: (Math.random() - 0.5) * 0.25,
+                    opacity: 1
+                });
+            }
+        }
+
+        function animateFX() {
+            ctx.clearRect(0, 0, width, height);
+
+            // Dibujar nieve
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+            ctx.beginPath();
+            for (const f of snowflakes) {
+                ctx.moveTo(f.x, f.y);
+                ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+
+                f.y += f.d;
+                f.x += f.drift;
+
+                if (f.y > height) {
+                    f.y = -10;
+                    f.x = Math.random() * width;
+                }
+                if (f.x > width) f.x = 0;
+                if (f.x < 0) f.x = width;
+            }
+            ctx.fill();
+
+            // Dibujar confeti
+            for (let i = confetti.length - 1; i >= 0; i--) {
+                const c = confetti[i];
+                ctx.save();
+                ctx.translate(c.x, c.y);
+                ctx.rotate(c.angle);
+                ctx.globalAlpha = c.opacity;
+                ctx.fillStyle = c.color;
+                ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+                ctx.restore();
+
+                c.x += c.vx;
+                c.y += c.vy;
+                c.vy += c.gravity;
+                c.angle += c.spin;
+                c.opacity -= 0.008;
+
+                if (c.opacity <= 0 || c.y > height + 20) {
+                    confetti.splice(i, 1);
+                }
+            }
+
+            requestAnimationFrame(animateFX);
+        }
+
+        window.onload = () => {
+            animateFX();
+        };
+    </script>
+</body>
+</html>
